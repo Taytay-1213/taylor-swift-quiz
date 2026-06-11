@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎤 霉霉歌词猜歌挑战 | Taylor Swift Lyrics Quiz</title>
+<style>
+  :root {
+    --bg: #1a1a2e;
+    --card: #16213e;
+    --primary: #e94560;
+    --gold: #f0c040;
+    --text: #eee;
+    --muted: #8892a4;
+    --correct: #2ecc71;
+    --wrong: #e74c3c;
+    --gradient-1: #e94560;
+    --gradient-2: #6c5ce7;
+    --gradient-3: #0abde3;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(233, 69, 96, 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(108, 92, 231, 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 80%, rgba(10, 189, 227, 0.06) 0%, transparent 50%);
+  }
+
+  /* ---- Container ---- */
+  .container {
+    width: 100%;
+    max-width: 600px;
+    padding: 20px;
+  }
+
+  /* ---- Screens ---- */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeIn 0.4s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ START SCREEN ============ */
+  .start-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 48px 36px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .start-card .icon {
+    font-size: 72px;
+    margin-bottom: 16px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%     { transform: translateY(-10px); }
+  }
+
+  .start-card h1 {
+    font-size: 28px;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+
+  .start-card .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .era-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .era-tag {
+    font-size: 12px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+
+  .era-tag:hover {
+    background: rgba(255,255,255,0.12);
+    color: var(--text);
+  }
+
+  .era-tag.selected {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .era-tag.all-selected {
+    background: var(--gradient-2);
+    color: #fff;
+    border-color: var(--gradient-2);
+  }
+
+  .btn {
+    display: inline-block;
+    padding: 14px 40px;
+    border-radius: 50px;
+    font-size: 17px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.3px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gradient-1), var(--gradient-2));
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(233,69,96,0.35);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 40px rgba(233,69,96,0.5);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.14);
+  }
+
+  /* ============ GAME SCREEN ============ */
+  .game-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px 28px;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .score-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    background: rgba(240,192,64,0.12);
+    padding: 8px 16px;
+    border-radius: 50px;
+  }
+
+  .streak-badge {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 14px;
+    color: #ff6b6b;
+    background: rgba(255,107,107,0.12);
+    padding: 6px 14px;
+    border-radius: 50px;
+    transition: all 0.3s;
+  }
+
+  .streak-badge.on-fire {
+    animation: pulse 0.6s ease-in-out infinite;
+    color: #ff9f43;
+    background: rgba(255,159,67,0.18);
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: scale(1); }
+    50%     { transform: scale(1.08); }
+  }
+
+  .question-counter {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .progress-bar {
+    height: 5px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 10px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, var(--gradient-1), var(--gradient-2));
+    transition: width 0.5s ease;
+  }
+
+  .lyric-box {
+    background: rgba(0,0,0,0.3);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin-bottom: 24px;
+    text-align: center;
+    border-left: 3px solid var(--primary);
+    position: relative;
+    min-height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lyric-box .quote-mark {
+    position: absolute;
+    font-size: 60px;
+    color: rgba(255,255,255,0.04);
+    font-family: Georgia, serif;
+    line-height: 1;
+  }
+
+  .lyric-box .quote-mark.left  { top: 8px;  left: 14px; }
+  .lyric-box .quote-mark.right { bottom: 4px; right: 14px; }
+
+  .lyric-text {
+    font-size: 20px;
+    line-height: 1.7;
+    color: var(--text);
+    font-style: italic;
+    letter-spacing: 0.3px;
+    z-index: 1;
+  }
+
+  .hint-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .hint-chip {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr; }
+    .start-card { padding: 32px 20px; }
+    .start-card h1 { font-size: 24px; }
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    padding: 16px 20px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 2px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.03);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    position: relative;
+  }
+
+  .option-btn:hover:not(.disabled) {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.25);
+    transform: translateX(4px);
+  }
+
+  .option-btn.disabled {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  .option-btn.correct {
+    background: rgba(46,204,113,0.2);
+    border-color: var(--correct);
+    animation: correctFlash 0.5s ease;
+  }
+
+  .option-btn.wrong {
+    background: rgba(231,76,60,0.2);
+    border-color: var(--wrong);
+    animation: shake 0.4s ease;
+  }
+
+  @keyframes correctFlash {
+    0%   { transform: scale(1); }
+    50%  { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-6px); }
+    40%     { transform: translateX(6px); }
+    60%     { transform: translateX(-4px); }
+    80%     { transform: translateX(4px); }
+  }
+
+  .option-btn .indicator {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    display: none;
+  }
+
+  .option-btn.correct .indicator,
+  .option-btn.wrong .indicator { display: block; }
+
+  .feedback {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    min-height: 28px;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+  }
+
+  .feedback.correct-fb { color: var(--correct); }
+  .feedback.wrong-fb   { color: var(--wrong); }
+
+  .next-btn-area { text-align: center; }
+
+  /* ============ RESULT SCREEN ============ */
+  .result-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .result-icon { font-size: 80px; margin-bottom: 12px; }
+  .result-card h2 { font-size: 26px; color: var(--text); margin-bottom: 8px; }
+
+  .final-score {
+    font-size: 56px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gradient-1), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 16px 0;
+  }
+
+  .result-stats {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat-item { text-align: center; }
+  .stat-value { font-size: 24px; font-weight: 800; color: var(--text); }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .result-rank { font-size: 18px; color: var(--muted); margin-bottom: 28px; font-style: italic; }
+  .result-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ---- Confetti ---- */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    z-index: 999;
+    pointer-events: none;
+    animation: confettiFall linear forwards;
+  }
+
+  @keyframes confettiFall {
+    to {
+      top: 110vh;
+      transform: rotate(720deg) translateX(100px);
+      opacity: 0;
+    }
+  }
+
+  .skip-hint { text-align: center; margin-top: 12px; }
+  .skip-link {
+    color: var(--muted);
+    font-size: 13px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    text-decoration: underline;
+    transition: color 0.2s;
+  }
+  .skip-link:hover { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div id="startScreen" class="screen active">
+    <div class="start-card">
+      <div class="icon">🎸</div>
+      <h1>Taylor Swift<br>歌词猜歌挑战</h1>
+      <p class="subtitle">你能通过一句歌词<br>认出是哪首歌吗？</p>
+
+      <div class="era-tags" id="eraTags">
+        <span class="era-tag all-selected" data-era="all">🌟 全部</span>
+        <span class="era-tag" data-era="debut">💚 Taylor Swift</span>
+        <span class="era-tag" data-era="fearless">💛 Fearless</span>
+        <span class="era-tag" data-era="speaknow">💜 Speak Now</span>
+        <span class="era-tag" data-era="red">❤️ Red</span>
+        <span class="era-tag" data-era="1989">🩵 1989</span>
+        <span class="era-tag" data-era="reputation">🖤 reputation</span>
+        <span class="era-tag" data-era="lover">🩷 Lover</span>
+        <span class="era-tag" data-era="folklore">🩶 folklore</span>
+        <span class="era-tag" data-era="evermore">🤎 evermore</span>
+        <span class="era-tag" data-era="midnights">💙 Midnights</span>
+        <span class="era-tag" data-era="ttpd">🤍 TTPD</span>
+      </div>
+
+      <button class="btn btn-primary" onclick="startGame()">🎵 开始挑战</button>
+    </div>
+  </div>
+
+  <div id="gameScreen" class="screen">
+    <div class="game-card">
+      <div class="game-header">
+        <div class="score-badge">⭐ <span id="scoreDisplay">0</span></div>
+        <div class="question-counter" id="questionCounter">1 / 10</div>
+        <div class="streak-badge" id="streakBadge">🔥 0</div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+
+      <div class="lyric-box">
+        <span class="quote-mark left">&#8220;</span>
+        <p class="lyric-text" id="lyricText"></p>
+        <span class="quote-mark right">&#8221;</span>
+      </div>
+
+      <div class="hint-row" id="hintRow"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback" id="feedback"></div>
+
+      <div class="next-btn-area" id="nextBtnArea" style="display:none;">
+        <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">➡️ 下一题</button>
+      </div>
+
+      <div class="skip-hint" id="skipArea">
+        <button class="skip-link" onclick="skipQuestion()">跳过此题 (−1分)</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="resultScreen" class="screen">
+    <div class="result-card">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <h2 id="resultTitle">太棒了！</h2>
+      <div class="final-score" id="finalScore">0</div>
+      <div class="result-stats">
+        <div class="stat-item">
+          <div class="stat-value" id="statCorrect">0</div>
+          <div class="stat-label">✅ 正确</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="statWrong">0</div>
+          <div class="stat-label">❌ 错误</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="statStreak">0</div>
+          <div class="stat-label">🔥 最长连击</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="statAccuracy">0%</div>
+          <div class="stat-label">📊 正确率</div>
+        </div>
+      </div>
+      <p class="result-rank" id="resultRank"></p>
+      <div class="result-buttons">
+        <button class="btn btn-primary" onclick="startGame()">🔄 再来一局</button>
+        <button class="btn btn-secondary" onclick="showScreen('startScreen')">🏠 返回首页</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ====================== LYRICS DATABASE (FIXED & REORGANIZED) ======================
+const LYRICS_POOL = [
+  // --- Taylor Swift (Debut) ---
+  { lyric: "He said the way my blue eyes shined put those Georgia stars to shame that night", song: "Tim McGraw", era: "debut", hint: "2006 · 出道首单" },
+  { lyric: "And you come away with a great little story of a mess of a dreamer with the nerve to adore you", song: "Cold as You", era: "debut", hint: "2006 · Track 5 传统开启" },
+  { lyric: "I'm just a girl, trying to find a place in this world", song: "A Place in This World", era: "debut", hint: "2006 · 自传体早期作品" },
+  { lyric: "When you think Tim McGraw, I hope you think my favorite song", song: "Tim McGraw", era: "debut", hint: "2006 · 怀旧乡村风" },
+  { lyric: "I'll be strong, I'll be wrong, oh but life goes on", song: "A Place in This World", era: "debut", hint: "2006 · 关于成长的困惑" },
+  { lyric: "Our song is the slamming screen door, sneakin' out late, tapping on your window", song: "Our Song", era: "debut", hint: "2006 · 经典独奏曲目" },
+
+  // --- Fearless ---
+  { lyric: "Romeo, take me somewhere we can be alone", song: "Love Story", era: "fearless", hint: "2008 · 全球大热单曲" },
+  { lyric: "You take my hand and drag me head first, fearless", song: "Fearless", era: "fearless", hint: "2008 · 专辑同名曲" },
+  { lyric: "She's cheer captain and I'm on the bleachers", song: "You Belong With Me", era: "fearless", hint: "2008 · 邻家女孩经典叙事" },
+  { lyric: "She wears short skirts, I wear T-shirts", song: "You Belong With Me", era: "fearless", hint: "2008 · 白金大热单曲" },
+  { lyric: "You're on the phone with your girlfriend, she's upset", song: "You Belong With Me", era: "fearless", hint: "2008 · 卧室窗前的对话" },
+  { lyric: "'Cause when you're fifteen and somebody tells you they love you, you're gonna believe them", song: "Fifteen", era: "fearless", hint: "2008 · 致高一青涩岁月" },
+  { lyric: "I've found time can heal most anything", song: "Fifteen", era: "fearless", hint: "2008 · 挚友 Abigail 的故事" },
+  { lyric: "It rains when you're here and it rains when you're gone", song: "Forever & Always", era: "fearless", hint: "2008 · 分手后的即兴创作" },
+  { lyric: "This is a big world, that was a small town", song: "White Horse", era: "fearless", hint: "2008 · 童话终究破灭" },
+
+  // --- Speak Now ---
+  { lyric: "This night is sparkling, don't you let it go", song: "Enchanted", era: "speaknow", hint: "2010 · Wonderstruck 灵感源泉" },
+  { lyric: "Long live the walls we crashed through", song: "Long Live", era: "speaknow", hint: "2010 · 献给乐手与粉丝的赞歌" },
+  { lyric: "I had the time of my life fighting dragons with you", song: "Long Live", era: "speaknow", hint: "2010 · 巡演紫海高潮" },
+  { lyric: "Drop everything now, meet me in the pouring rain", song: "Sparks Fly", era: "speaknow", hint: "2010 · 震撼的开场吉他" },
+  { lyric: "You made a rebel of a careless man's careful daughter", song: "Mine", era: "speaknow", hint: "2010 · 充满叙事感的首单" },
+  { lyric: "I'm shining like fireworks over your sad, empty town", song: "Dear John", era: "speaknow", hint: "2010 · 史诗级长篇 Track 5" },
+  { lyric: "Please don't be in love with someone else", song: "Enchanted", era: "speaknow", hint: "2010 · 充满宿命感的一见钟情" },
+  { lyric: "The story of us looks a lot like a tragedy now", song: "The Story of Us", era: "speaknow", hint: "2010 · 颁奖礼后台的尴尬相遇" },
+  { lyric: "I'm not the one you'll sweep off her feet, lead her up the stairwell", song: "Back to December", era: "speaknow", hint: "2010 · 经典的冬日公开道歉" },
+
+  // --- Red ---
+  { lyric: "Loving him is like driving a new Maserati down a dead-end street", song: "Red", era: "red", hint: "2012 · 惊艳的色彩比喻" },
+  { lyric: "We are never ever getting back together", song: "We Are Never Ever Getting Back Together", era: "red", hint: "2012 · 职业生涯首支冠单" },
+  { lyric: "So casually cruel in the name of being honest", song: "All Too Well", era: "red", hint: "2012 · 乐评与粉丝心中的无冕之神" },
+  { lyric: "You call me up again just to break me like a promise", song: "All Too Well", era: "red", hint: "2012 · 围巾回忆" },
+  { lyric: "And I knew you were trouble when you walked in", song: "I Knew You Were Trouble", era: "red", hint: "2012 · 狂野的 Dubstep 风格尝试" },
+  { lyric: "I've been spending the last eight months thinking all love ever does is break and burn and end", song: "Begin Again", era: "red", hint: "2012 · 巴黎咖啡馆的周三" },
+  { lyric: "This is the golden age of something good and right and real", song: "State of Grace", era: "red", hint: "2012 · U2 摇滚风开场" },
+  { lyric: "I'd like to be my old self again, but I'm still trying to find it", song: "All Too Well", era: "red", hint: "2012 · 抒情巅峰之作" },
+  { lyric: "And you've still got it in your drawer even now", song: "All Too Well", era: "red", hint: "2012 · 留存在那里的红围巾" },
+
+  // --- 1989 ---
+  { lyric: "Heartbreak is the national anthem, we sing it proudly", song: "New Romantics", era: "1989", hint: "2014 · 绝美加曲，巡演高光" },
+  { lyric: "But I've got a blank space, baby, and I'll write your name", song: "Blank Space", era: "1989", hint: "2014 · 对媒体妖魔化形象的顶级讽刺" },
+  { lyric: "Nice to meet you, where you been?", song: "Blank Space", era: "1989", hint: "2014 · 统治榜单的复古神曲" },
+  { lyric: "When we go crashing down, we come back every time", song: "Style", era: "1989", hint: "2014 · 永不过时的编曲" },
+  { lyric: "We never go out of style", song: "Style", era: "1989", hint: "2014 · 经典的时尚印记" },
+  { lyric: "You got that James Dean daydream look in your eye", song: "Style", era: "1989", hint: "2014 · 充满电影感的开场白" },
+  { lyric: "People like you always want back the love they gave away", song: "All You Had to Do Was Stay", era: "1989", hint: "2014 · 经典的高音 Sample" },
+  { lyric: "Band-aids don't fix bullet holes", song: "Bad Blood", era: "1989", hint: "2014 · 气势磅礴的复仇之歌" },
+  { lyric: "The monsters turned out to be just trees", song: "Out of the Woods", era: "1989", hint: "2014 · 充满焦虑感的极简副歌" },
+  { lyric: "I'm a nightmare dressed like a daydream", song: "Blank Space", era: "1989", hint: "2014 · 标志性自嘲歌词" },
+  { lyric: "In the dead of night, your eyes so green", song: "I Know Places", era: "1989", hint: "2014 · 躲避狗仔的地下恋情" },
+
+  // --- reputation ---
+  { lyric: "But I got smarter, I got harder in the nick of time", song: "Look What You Made Me Do", era: "reputation", hint: "2017 · 暗黑回归的暗号" },
+  { lyric: "My reputation's never been worse, so you must like me for me", song: "Delicate", era: "reputation", hint: "2017 · 废墟中的脆弱告白" },
+  { lyric: "Big reputation, big reputation, ooh you and me we got big reputations", song: "End Game", era: "reputation", hint: "2017 · 强强联手的嘻哈尝试" },
+  { lyric: "I'm sorry, the old Taylor can't come to the phone right now. Why? Oh, 'cause she's dead!", song: "Look What You Made Me Do", era: "reputation", hint: "2017 · 震撼流行乐坛的电话独白" },
+  { lyric: "Is it cool that I said all that? Is it chill that you're in my head?", song: "Delicate", era: "reputation", hint: "2017 · 声码器营造的低语" },
+  { lyric: "I loved you in spite of deep fears that the world would divide us", song: "Dancing With Our Hands Tied", era: "reputation", hint: "2017 · 强风暴雨下的暗恋" },
+  { lyric: "Honey, I rose up from the dead, I do it all the time", song: "Look What You Made Me Do", era: "reputation", hint: "2017 · 浴火重生的女王宣言" },
+  { lyric: "This ain't for the best, my reputation's never been worse", song: "Delicate", era: "reputation", hint: "2017 · 极具辨识度的前奏呼喊" },
+  { lyric: "I once was poison ivy, but now I'm your daisy", song: "Don't Blame Me", era: "reputation", hint: "2017 · 充满宗教救赎感的教堂唱腔" },
+
+  // --- Lover ---
+  { lyric: "Can I go where you go? Can we always be this close?", song: "Lover", era: "lover", hint: "2019 · 复古浪漫的婚礼舞曲" },
+  { lyric: "You're my, my, my, my lover", song: "Lover", era: "lover", hint: "2019 · 充满粉红泡泡的同名曲" },
+  { lyric: "It's you and me, that's my whole world", song: "Miss Americana & The Heartbreak Prince", era: "lover", hint: "2019 · 借高中校园外壳包装的政治隐喻" },
+  { lyric: "You need to calm down, you're being too loud", song: "You Need to Calm Down", era: "lover", hint: "2019 · 极具色彩斑斓的平权之歌" },
+  { lyric: "I'm the only one of me, baby that's the fun of me", song: "ME!", era: "lover", hint: "2019 · 充满多巴胺的快乐首单" },
+  { lyric: "And I scream for whatever it's worth: I love you, ain't that the worst thing you ever heard?", song: "Cruel Summer", era: "lover", hint: "2019 · 封神的绝美 Bridge 呐喊" },
+  { lyric: "He looks up grinning like a devil", song: "Cruel Summer", era: "lover", hint: "2019 · 霸榜逆袭的夏日限定" },
+  { lyric: "Devils roll the dice, angels roll their eyes", song: "Cruel Summer", era: "lover", hint: "2019 · 痛苦又令人沉溺的暗恋" },
+  { lyric: "I hate accidents except when we went from friends to this", song: "Paper Rings", era: "lover", hint: "2019 · 欢快复古的朋克流行" },
+  { lyric: "I like shiny things, but I'd marry you with paper rings", song: "Paper Rings", era: "lover", hint: "2019 · 真挚热烈的浪漫宣言" },
+  { lyric: "There's an ache in you, put there by the ache in me", song: "The Archer", era: "lover", hint: "2019 · 极为自省的梦幻流行 Track 5" },
+
+  // --- folklore ---
+  { lyric: "I'm doing good, I'm on some new shit", song: "the 1", era: "folklore", hint: "2020 · 疫情期间空降的民谣开场" },
+  { lyric: "You know the greatest loves of all time are over now", song: "the 1", era: "folklore", hint: "2020 · 释怀而忧伤的开篇" },
+  { lyric: "And when I felt like I was an old cardigan under someone's bed, you put me on and said I was your favorite", song: "cardigan", era: "folklore", hint: "2020 · 虚构三角恋的詹姆斯视角" },
+  { lyric: "I knew you'd linger like a tattoo kiss", song: "cardigan", era: "folklore", hint: "2020 · 斩获格莱美提名的神曲" },
+  { lyric: "August slipped away into a moment in time", song: "august", era: "folklore", hint: "2020 · 哀而不伤的夏日海风" },
+  { lyric: "To live for the hope of it all, cancel plans just in case you'd call", song: "august", era: "folklore", hint: "2020 · 毫无保留的卑微追寻" },
+  { lyric: "You drew stars around my scars", song: "cardigan", era: "folklore", hint: "2020 · 绝美的治愈系意象" },
+  { lyric: "I'm still a believer, but I don't know why", song: "Mirrorball", era: "folklore", hint: "2020 · 将自己比作迪斯科反光球的讨好人格" },
+  { lyric: "I can see you standing, honey, with his arms around your body", song: "exile", era: "folklore", hint: "2020 · 极度深沉的男女对唱" },
+  { lyric: "You're not my homeland anymore, so what am I defending now?", song: "exile", era: "folklore", hint: "2020 · 充满博弈感的分手博弈" },
+  { lyric: "I think I've seen this film before, and I didn't like the ending", song: "exile", era: "folklore", hint: "2020 · 经典的电影终章比喻" },
+  { lyric: "I had a marvelous time ruining everything", song: "the last great american dynasty", era: "folklore", hint: "2020 · 讲述豪宅前主人 Rebekah 的传奇一生" },
+
+  // --- evermore ---
+  { lyric: "She would've made such a lovely bride, what a shame she's fucked in the head", song: "champagne problems", era: "evermore", hint: "2020 · 演唱会万众齐喊的顶级 Bridge" },
+  { lyric: "Your Midas touch on the Chevy door, November flush and your flannel cure", song: "champagne problems", era: "evermore", hint: "2020 · 冬日法兰绒的细腻叙事" },
+  { lyric: "And I was catching my breath, staring out an open window catching my death", song: "evermore", era: "evermore", hint: "2020 · 钢琴与假音交织的史诗二重唱" },
+  { lyric: "I come back stronger than a 90's trend", song: "willow", era: "evermore", hint: "2020 · 充满林间仙气的灵动旋律" },
+  { lyric: "Life was a willow and it bent right to your wind", song: "willow", era: "evermore", hint: "2020 · 顺应爱意的温柔流淌" },
+  { lyric: "I made you my temple, my mural, my sky", song: "tolerate it", era: "evermore", hint: "2020 · 令人窒息的无私奉献 Track 5" },
+  { lyric: "I know my love should be celebrated, but you tolerate it", song: "tolerate it", era: "evermore", hint: "2020 · 处于不对等天平上的心碎" },
+  { lyric: "No more keeping score, now I just keep you warm", song: "long story short", era: "evermore", hint: "2020 · 轻舟已过万重山的释怀" },
+  { lyric: "Gain the weight of you then lose it, believe me I could do it", song: "tolerate it", era: "evermore", hint: "2020 · 灵感源自文学小说的情感荒漠" },
+
+  // --- Midnights ---
+  { lyric: "I'm the problem, it's me", song: "Anti-Hero", era: "midnights", hint: "2022 · 极具网感的全网爆火神曲" },
+  { lyric: "It's me, hi. I'm the problem, it's me", song: "Anti-Hero", era: "midnights", hint: "2022 · 自嘲式的午夜自省" },
+  { lyric: "Karma is a cat, purring in my lap 'cause it loves me", song: "Karma", era: "midnights", hint: "2022 · 脑洞大开的猫奴因果论" },
+  { lyric: "Karma is the guy on the screen coming straight home to me", song: "Karma", era: "midnights", hint: "2022 · 甜蜜骄傲的改词现场" },
+  { lyric: "Did you hear my covert narcissism I disguise as altruism?", song: "Anti-Hero", era: "midnights", hint: "2022 · 血淋淋的自我剖析" },
+  { lyric: "I have this thing where I get older but just never wiser", song: "Anti-Hero", era: "midnights", hint: "2022 · 凌晨三点的精神内耗" },
+  { lyric: "You're on your own, kid. You always have been", song: "You're on Your Own, Kid", era: "midnights", hint: "2022 · 催泪的友谊手绳发源地" },
+  { lyric: "I gave my blood, sweat, and tears for this", song: "You're on Your Own, Kid", era: "midnights", hint: "2022 · 拼尽全力的追梦独白" },
+  { lyric: "I can still make the whole place shimmer", song: "Bejeweled", era: "midnights", hint: "2022 · 闪闪发光的复出自信" },
+  { lyric: "What's a girl gonna do? A diamond's gotta shine", song: "Bejeweled", era: "midnights", hint: "2022 · 极具趣味的电音节奏" },
+  { lyric: "And I wake with your memory over me, that's a real fucking legacy", song: "Maroon", era: "midnights", hint: "2022 · 深红演变为褐红的迷幻叙事" },
+  { lyric: "The burgundy on my T-shirt when you splashed your wine into me", song: "Maroon", era: "midnights", hint: "2022 · 宿醉后的红酒回忆" },
+  { lyric: "I regret you all the time", song: "Would've, Could've, Should've", era: "midnights", hint: "2022 · 19岁的隐秘伤疤" },
+  { lyric: "Give me back my girlhood, it was mine first", song: "Would've, Could've, Should've", era: "midnights", hint: "2022 · 3am 版本的顶级情感宣泄" },
+
+  // --- TTPD ---
+  { lyric: "I was a functioning alcoholic till nobody noticed my new aesthetic", song: "Fortnight", era: "ttpd", hint: "2024 · 沉郁迷幻的黑白开篇" },
+  { lyric: "And for a fortnight there we were forever running", song: "Fortnight", era: "ttpd", hint: "2024 · 梦幻电音双人对唱" },
+  { lyric: "You're not Dylan Thomas, I'm not Patti Smith", song: "The Tortured Poets Department", era: "ttpd", hint: "2024 · 充满文学自嘲的同名轨" },
+  { lyric: "Who uses typewriters anyway?", song: "The Tortured Poets Department", era: "ttpd", hint: "2024 · 充满复古调侃的核心意象" },
+  { lyric: "I can fix him, no really I can", song: "I Can Fix Him (No Really I Can)", era: "ttpd", hint: "2024 · 黑色幽默式的自我催眠" },
+  { lyric: "You know how to ball, I know Aristotle", song: "So High School", era: "ttpd", hint: "2024 · 回到青春期的热烈爱恋" },
+  { lyric: "I'm so depressed I act like it's my birthday every day", song: "I Can Do It With a Broken Heart", era: "ttpd", hint: "2024 · 强颜欢笑的终极打工人赞歌" },
+  { lyric: "I cry a lot but I am so productive", song: "I Can Do It With a Broken Heart", era: "ttpd", hint: "2024 · 闪耀舞台背后的心碎高产" },
+  { lyric: "Old habits die screaming", song: "The Black Dog", era: "ttpd", hint: "2024 · 酒吧定位带来的绝望高音" },
+  { lyric: "You look like Stevie Nicks in '75, the hair and lips", song: "Clara Bow", era: "ttpd", hint: "2024 · 代代相传的时代红颜史诗" },
+  { lyric: "Even if it's handcuffed, I'm leaving here with you", song: "Fresh Out the Slammer", era: "ttpd", hint: "2024 · 挣脱枷锁的自由奔赴" }
+];
+
+// ====================== GAME STATE ======================
+const TOTAL_QUESTIONS = 10;
+
+let gameState = {
+  selectedEras: ['all'],
+  questions: [],
+  currentIndex: 0,
+  score: 0,
+  correctCount: 0,
+  wrongCount: 0,
+  skippedCount: 0, // 新增：单独统计跳过数量
+  currentStreak: 0,
+  maxStreak: 0,
+  answered: false,
+};
+
+// ====================== FUNCTIONS ======================
+
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+
+document.getElementById('eraTags').addEventListener('click', (e) => {
+  const tag = e.target.closest('.era-tag');
+  if (!tag) return;
+
+  const era = tag.dataset.era;
+
+  if (era === 'all') {
+    document.querySelectorAll('#eraTags .era-tag').forEach(t => t.classList.remove('selected', 'all-selected'));
+    tag.classList.add('all-selected');
+    gameState.selectedEras = ['all'];
+    return;
+  }
+
+  const allTag = document.querySelector('#eraTags .era-tag[data-era="all"]');
+  allTag.classList.remove('all-selected');
+
+  tag.classList.toggle('selected');
+
+  const selected = [];
+  document.querySelectorAll('#eraTags .era-tag.selected').forEach(t => selected.push(t.dataset.era));
+  gameState.selectedEras = selected.length > 0 ? selected : ['all'];
+
+  if (gameState.selectedEras.length === 1 && gameState.selectedEras[0] === 'all') {
+    allTag.classList.add('all-selected');
+  }
+});
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function pickQuestions() {
+  let pool = LYRICS_POOL;
+  if (gameState.selectedEras.length > 0 && !gameState.selectedEras.includes('all')) {
+    pool = LYRICS_POOL.filter(item => gameState.selectedEras.includes(item.era));
+  }
+  if (pool.length === 0) pool = LYRICS_POOL;
+
+  const shuffled = shuffle([...pool]);
+  const picked = [];
+  const usedSongs = new Set();
+
+  for (const item of shuffled) {
+    if (picked.length >= TOTAL_QUESTIONS) break;
+    if (usedSongs.has(item.song) && pool.length > TOTAL_QUESTIONS) continue;
+    usedSongs.add(item.song);
+    picked.push(item);
+  }
+
+  while (picked.length < TOTAL_QUESTIONS) {
+    const randomItem = pool[Math.floor(Math.random() * pool.length)];
+    picked.push(randomItem);
+  }
+
+  return picked;
+}
+
+function generateOptions(correctItem, pool) {
+  const wrongPool = pool.filter(item => item.song !== correctItem.song);
+  const shuffled = shuffle([...wrongPool]);
+  const wrongs = [];
+
+  for (const item of shuffled) {
+    if (wrongs.length >= 3) break;
+    if (!wrongs.find(w => w.song === item.song)) {
+      wrongs.push(item);
+    }
+  }
+
+  if (wrongs.length < 3) {
+    const extraPool = LYRICS_POOL.filter(item => item.song !== correctItem.song);
+    for (const item of extraPool) {
+      if (wrongs.length >= 3) break;
+      if (!wrongs.find(w => w.song === item.song)) {
+        wrongs.push(item);
+      }
+    }
+  }
+
+  const options = [correctItem, ...wrongs];
+  return shuffle(options);
+}
+
+function renderQuestion() {
+  if (gameState.currentIndex >= TOTAL_QUESTIONS) {
+    showResults();
+    return;
+  }
+
+  const q = gameState.questions[gameState.currentIndex];
+  gameState.answered = false;
+
+  document.getElementById('scoreDisplay').textContent = gameState.score;
+  document.getElementById('questionCounter').textContent = `${gameState.currentIndex + 1} / ${TOTAL_QUESTIONS}`;
+  updateStreakBadge();
+  document.getElementById('progressFill').style.width = `${((gameState.currentIndex) / TOTAL_QUESTIONS) * 100}%`;
+
+  document.getElementById('lyricText').textContent = q.lyric;
+
+  document.getElementById('hintRow').innerHTML = `
+    <span class="hint-chip">📀 ${q.hint}</span>
+  `;
+
+  const pool = gameState.selectedEras.includes('all')
+    ? LYRICS_POOL
+    : LYRICS_POOL.filter(item => gameState.selectedEras.includes(item.era));
+  const options = generateOptions(q, pool.length >= 4 ? pool : LYRICS_POOL);
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = options.map((opt, i) => `
+    <button class="option-btn" data-song="${opt.song}" data-correct="${opt.song === q.song}" data-index="${i}">
+      ${opt.song}
+      <span class="indicator"></span>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.option-btn').forEach(btn => {
+    btn.addEventListener('click', () => handleAnswer(btn));
+  });
+
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('nextBtnArea').style.display = 'none';
+  document.getElementById('skipArea').style.display = 'block';
+}
+
+function handleAnswer(btn) {
+  if (gameState.answered) return;
+  gameState.answered = true;
+
+  const isCorrect = btn.dataset.correct === 'true';
+  const feedbackEl = document.getElementById('feedback');
+
+  const allBtns = document.querySelectorAll('#optionsGrid .option-btn');
+  allBtns.forEach(b => {
+    b.classList.add('disabled');
+    if (b.dataset.correct === 'true') {
+      b.classList.add('correct');
+      b.querySelector('.indicator').textContent = '✅';
+    }
+  });
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    btn.querySelector('.indicator').textContent = '✅';
+    gameState.score += 10;
+    gameState.correctCount++;
+    gameState.currentStreak++;
+    if (gameState.currentStreak > gameState.maxStreak) {
+      gameState.maxStreak = gameState.currentStreak;
+    }
+    if (gameState.currentStreak >= 3) {
+      const bonus = Math.min(gameState.currentStreak - 2, 5);
+      gameState.score += bonus;
+    }
+    feedbackEl.textContent = getCorrectFeedback();
+    feedbackEl.className = 'feedback correct-fb';
+  } else {
+    btn.classList.add('wrong');
+    btn.querySelector('.indicator').textContent = '❌';
+    gameState.wrongCount++;
+    gameState.currentStreak = 0;
+    feedbackEl.textContent = getWrongFeedback();
+    feedbackEl.className = 'feedback wrong-fb';
+  }
+
+  document.getElementById('scoreDisplay').textContent = gameState.score;
+  updateStreakBadge();
+  document.getElementById('nextBtnArea').style.display = 'block';
+  document.getElementById('skipArea').style.display = 'none';
+
+  const nextBtn = document.getElementById('nextBtn');
+  if (gameState.currentIndex >= TOTAL_QUESTIONS - 1) {
+    nextBtn.textContent = '🏆 查看结果';
+  } else {
+    nextBtn.textContent = '➡️ 下一题';
+  }
+}
+
+function getCorrectFeedback() {
+  const fbs = ['✨ 太厉害了！', '🎯 一击即中！', '💯 Swiftie 认证！', '🎵 满分！', '⭐ 毫无疑问！', '🌟 你是真粉丝！', '💜 完美！', '🔥 稳准狠！'];
+  return fbs[Math.floor(Math.random() * fbs.length)];
+}
+
+function getWrongFeedback() {
+  const fbs = ['😢 再想想吧…', '🤔 差一点！', '💔 不是这首哦', '🎵 继续加油！', '📀 多听几遍！', '🫣 下次一定！'];
+  return fbs[Math.floor(Math.random() * fbs.length)];
+}
+
+function updateStreakBadge() {
+  const badge = document.getElementById('streakBadge');
+  badge.textContent = `🔥 ${gameState.currentStreak}`;
+  if (gameState.currentStreak >= 5) {
+    badge.classList.add('on-fire');
+  } else {
+    badge.classList.remove('on-fire');
+  }
+}
+
+function skipQuestion() {
+  if (gameState.answered) return;
+  gameState.score = Math.max(0, gameState.score - 1);
+  gameState.currentStreak = 0;
+  gameState.skippedCount++; // 计入跳过数量
+  document.getElementById('scoreDisplay').textContent = gameState.score;
+  updateStreakBadge();
+  nextQuestion();
+}
+
+function nextQuestion() {
+  gameState.currentIndex++;
+
+  if (gameState.currentIndex >= TOTAL_QUESTIONS) {
+    document.getElementById('progressFill').style.width = '100%';
+    showResults();
+    return;
+  }
+
+  renderQuestion();
+  document.getElementById('gameScreen').scrollIntoView({ behavior: 'smooth' });
+}
+
+function showResults() {
+  showScreen('resultScreen');
+
+  const { score, correctCount, wrongCount, skippedCount, maxStreak } = gameState;
+  // 正确率分母修改为 TOTAL_QUESTIONS，避免因为跳过题目导致总数对不上
+  const accuracy = Math.round((correctCount / TOTAL_QUESTIONS) * 100);
+
+  document.getElementById('finalScore').textContent = `${score} 分`;
+  document.getElementById('statCorrect').textContent = correctCount;
+  // 错误总数展示为 错题+跳过 
+  document.getElementById('statWrong').textContent = wrongCount + skippedCount;
+  document.getElementById('statStreak').textContent = maxStreak;
+  document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+
+  let icon, title, rank;
+  if (accuracy === 100) {
+    icon = '👑'; title = '完美 Swiftie！'; rank = '你是霉霉肚子里的蛔虫吧！所有歌词倒背如流~';
+  } else if (accuracy >= 80) {
+    icon = '🏆'; title = '资深 Swiftie！'; rank = '几乎全对，你对霉霉的爱闪闪发光！';
+  } else if (accuracy >= 60) {
+    icon = '🌟'; title = '不错哦！'; rank = '你有不错的霉霉歌词功底，再听几遍就能封神！';
+  } else if (accuracy >= 40) {
+    icon = '🎵'; title = '继续努力！'; rank = '还有进步空间，快去循环 Taylor 的歌单吧~';
+  } else {
+    icon = '🌱'; title = '新粉上路！'; rank = '看来你需要补课了！推荐从《1989》和《folklore》开始~';
+  }
+
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultRank').textContent = rank;
+
+  if (accuracy >= 60) {
+    spawnConfetti();
+  }
+}
+
+function spawnConfetti() {
+  const colors = ['#e94560', '#f0c040', '#2ecc71', '#6c5ce7', '#0abde3', '#ff6b6b', '#ff9f43', '#a29bfe'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = `${Math.random() * 100}%`;
+      piece.style.width = `${6 + Math.random() * 10}px`;
+      piece.style.height = `${6 + Math.random() * 10}px`;
+      piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      piece.style.animationDuration = `${2 + Math.random() * 3}s`;
+      piece.style.animationDelay = `${Math.random() * 0.5}s`;
+      document.body.appendChild(piece);
+      setTimeout(() => piece.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+function startGame() {
+  gameState = {
+    selectedEras: gameState.selectedEras,
+    questions: pickQuestions(),
+    currentIndex: 0,
+    score: 0,
+    correctCount: 0,
+    wrongCount: 0,
+    skippedCount: 0,
+    currentStreak: 0,
+    maxStreak: 0,
+    answered: false,
+  };
+
+  showScreen('gameScreen');
+  document.getElementById('scoreDisplay').textContent = '0';
+  document.getElementById('progressFill').style.width = '0%';
+  updateStreakBadge();
+  renderQuestion();
+  document.getElementById('gameScreen').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
